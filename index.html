@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DPTI 啤酒节内测版 · 会饮酿造</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+    min-height:100vh;display:flex;justify-content:center;
+    background:#f5efe4;
+    font-family:"Georgia","Times New Roman","STSong","Noto Serif SC",serif;
+    color:#2a1e14;
+}
+.app{width:430px;padding:20px 15px 25px;}
+.header{text-align:center;margin-bottom:20px;}
+.title{font-size:28px;font-weight:500;letter-spacing:1.5px;color:#2b1e14;font-family:"Times New Roman","Georgia","STSong",serif;}
+.subtitle{margin-top:8px;font-size:14px;color:#6d563d;font-family:"Georgia","Times New Roman",serif;letter-spacing:0.8px;font-style:italic;}
+.card{
+    position:relative;overflow:hidden;border-radius:24px;padding:30px 20px 28px;
+    background:#faf6ed;border:1px solid rgba(218,197,165,.45);
+    box-shadow:0 15px 35px rgba(93,66,27,.05),inset 0 1px 0 rgba(255,255,255,.9);
+}
+.card::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(255,255,255,.08) 0%,rgba(255,255,255,0) 75%);z-index:0;}
+.inner{position:relative;z-index:2;}
+.watermark-logo{position:absolute;bottom:0;right:-15px;width:220px;opacity:0.35;z-index:1;pointer-events:none;mix-blend-mode:multiply;}
+.qnum{font-size:18px;color:#8b5a2b;margin-bottom:22px;font-weight:500;text-align:center;font-family:"Georgia","Times New Roman",serif;}
+.question{font-size:19px;line-height:1.65;font-weight:400;margin-bottom:50px;color:#241911;white-space:pre-line;letter-spacing:0.6px;font-family:"Georgia","Times New Roman","STSong",serif;}
+.option{display:flex;align-items:center;gap:14px;padding:16px 20px;margin-bottom:15px;border-radius:18px;background:#fff;border:1px solid rgba(234,225,212,.9);box-shadow:0 8px 20px rgba(70,45,15,.04),inset 0 1px 0 rgba(255,255,255,.8);cursor:pointer;transition:.2s ease;}
+.option:hover{transform:translateY(-1px);box-shadow:0 12px 25px rgba(70,45,15,.06);}
+.badge{width:42px;height:42px;flex-shrink:0;border-radius:50%;background:#b9792c;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;font-family:"Georgia",serif;box-shadow:inset 0 1px 2px rgba(255,255,255,.4);}
+.optionText{font-size:16px;line-height:1.5;color:#2a1e14;white-space:pre-line;letter-spacing:0.4px;font-family:"Georgia","Times New Roman","STSong",serif;}
+.progressWrap{display:flex;align-items:center;gap:12px;margin-top:8px;}
+.progress{flex:1;height:10px;border-radius:15px;overflow:hidden;background:#eadcc5;}
+.bar{height:100%;border-radius:15px;background:#b9792c;transition:width 0.25s ease;}
+.progressText{font-size:17px;color:#b4873a;font-family:"Georgia",serif;}
+.footer{margin-top:20px;text-align:center;font-size:14px;color:#9f7840;letter-spacing:1.5px;font-family:"Georgia",serif;position:relative;}
+.footer::before,.footer::after{content:"";position:absolute;width:70px;height:1px;background:#9f7840;top:50%;transform:translateY(-50%);}
+.footer::before{left:55px;content:"→";width:auto;height:auto;font-size:12px;color:#9f7840;}
+.footer::after{right:55px;content:"←";width:auto;height:auto;font-size:12px;color:#9f7840;}
+
+/* 结果页 */
+.resultPage{padding:10px 0;}
+.resultHeader{display:flex;align-items:center;gap:16px;margin-bottom:20px;}
+.avatar{width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#e6d5b8,#c4a47a);color:#fff;display:flex;align-items:center;justify-content:center;font-family:"Times New Roman",serif;font-size:22px;font-weight:bold;flex-shrink:0;}
+.resultName{font-family:"Georgia","Songti SC",serif;font-size:22px;color:#2b2b2b;line-height:1.4;}
+.resultQuote{margin-top:10px;font-size:16px;color:#6b5237;font-style:italic;line-height:1.6;}
+.dimBox{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
+.dimItem{background:#f7f3eb;border-radius:10px;padding:7px 12px;font-size:13px;border:1px solid rgba(0,0,0,0.04);color:#4b3a2d;}
+.resultDesc{margin-top:14px;font-size:15px;color:#3b2b1f;line-height:1.7;}
+.resultDrinking{margin-top:6px;font-size:14px;color:#5a4030;line-height:1.6;}
+.hiddenEaster{margin-top:14px;padding:14px;background:#fce4d6;border-radius:12px;font-size:15px;color:#8b4513;text-align:center;font-weight:bold;line-height:1.6;}
+.wineBox{margin-top:18px;padding:14px;background:#f9f3e6;border-radius:12px;border-left:4px solid #b8862b;}
+.wineTitle{font-weight:bold;font-size:15px;color:#8b5a2b;margin-bottom:4px;}
+.wineName{font-weight:bold;font-size:17px;color:#2b2118;}
+.wineAbv{font-size:14px;color:#6b5237;margin-left:8px;}
+.wineDesc{font-size:14px;color:#3b2b1f;margin-top:6px;line-height:1.6;}
+.wineRecommend{margin-top:10px;font-style:italic;font-size:15px;color:#6b4a2a;}
+.wineWhere{font-size:14px;color:#8b5a2b;margin-top:6px;font-weight:500;}
+.brandIntro{margin-top:20px;padding:18px;background:#f9f7f2;border-radius:14px;font-size:13px;color:#5a4a3a;line-height:1.9;border:1px solid rgba(0,0,0,0.03);}
+.brandTitle{font-weight:bold;font-size:15px;margin-bottom:8px;color:#3d3126;}
+.resultFooter{font-size:13px;color:#8a6a44;text-align:center;padding:16px 0 4px;}
+.loading{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:300px;color:#6b5237;}
+.dot{width:10px;height:10px;border-radius:50%;background:#8b5d28;margin:6px;animation:beat 1s infinite;}
+@keyframes beat{0%,100%{transform:scale(1);}50%{transform:scale(1.5);}}
+</style>
+</head>
+<body>
+
+<div class="app">
+    <div class="header">
+        <div class="title">DPTI 啤酒节内测版</div>
+        <div class="subtitle">Drinking Philosophy Type Indicator - 会饮酿造</div>
+    </div>
+    <div class="card" id="card">
+        <img class="watermark-logo" src="https://p3-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/16c340b59c344804870897d8dbc8eda1.png~tplv-a9rns2rl98-24:720:720.png?lk3s=8e244e95&rcl=20260427101120414FABFF75D980ECE65E&rrcfp=8a172a1a&x-expires=1777860680&x-signature=uJ76fueCUXx%2FrGwEmbdMTmqAXsk%3D" alt="会饮酿造" />
+        <div class="inner" id="innerContent"></div>
+    </div>
+    <div class="footer">人间一会，饮正当时</div>
+</div>
+
+<script>
+const questions = [
+    { q: "你在啤酒节的第一个动作是？", opts: ["先全场逛一圈，把所有摊位看一遍再决定喝哪家。", "就近找个队伍最短的，先喝上一杯再说。"] },
+    { q: "你会为喝过的精酿做记录吗？", opts: ["有的——手机上有个专门的备忘录，或者用啤刻打卡。", "没有——喝完了就是喝完了，好喝会记住，不好喝也会记住。"] },
+    { q: "旁边有人认真闻了一杯酒三次才喝第一口。你觉得他？", opts: ["很装。", "很专业。", "装得很专业。"] },
+    { q: "你端着试饮杯站在人群中央，突然不知道下一个要喝谁家。你？", opts: ["掏出手机看地图，按之前标记的路线走。", "跟着人流走，哪儿人多说明哪儿好喝。"] },
+    { q: "啤酒节有一百多个摊位，你觉得今天能喝几家？", opts: ["按路线规划，从淡到浓，争取刷满15家以上。", "喝到哪儿算哪儿，遇到喜欢的摊位可能就坐下了。"] },
+    { q: "你试喝了一款酒，风味和你预期的完全不一样。你的反应更接近？", opts: ["有意思，虽然不一样但挺好喝。", "不像它该有的风格，酿酒师是不是搞错了。", "好不好喝是另一回事，但至少它让我记住它了。"] },
+    { q: "当你听说“会饮酿造”的两位老板都是哲学博士。你的反应是？", opts: ["所以你俩是酿酒的间隙写论文，还是写论文的间隙酿酒？", "那他们毕业了吗？"] },
+    { q: "当你宿醉醒来，头疼虚脱无力，边吐边说“再喝是狗”。但到了晚上朋友叫你出去喝酒，你会？", opts: ["汪汪。", "狗狗也是要喝酒的呀。"] },
+    { q: "有人举着手机直播，镜头扫到你正在喝一杯酒。你？", opts: ["大大方方对镜头举了个杯。", "放下杯子，假装在回消息。"] },
+    { q: "几杯下肚，你开始跟同桌说“其实我……”。第二天朋友复述你昨晚的坦白，你？", opts: ["求你了别帮我回忆。", "不记得自己说过任何话。"] },
+    { q: "你觉得自己喝酒之后，和清醒时最大的区别是？", opts: ["话变多了，平时不说的话都往外倒。", "话变少了，清醒时说话太累了。", "差不多，但脑子里在开辩论赛。"] },
+    { q: "一个摊位前排了十几个人，你看了眼酒单，是你不熟悉的风格。你？", opts: ["排，来都来了，万一惊喜呢。", "不排，时间有限，先去刷确定好喝的。"] },
+    { q: "你手里这杯试饮只够喝两口，你觉得？", opts: ["两口够了，够判断喜不喜欢。", "就不能多倒点吗，我脸皮薄不好意思要第二杯。", "喝完直接问老板：能再给一口吗，刚才没记住。"] },
+    { q: "你在一个摊位前试喝了三款酒，都不太满意。老板期待地看着你。你？", opts: ["说实话：不太对我口味，但谢谢。", "礼貌点头：第一款还不错。然后迅速离开。", "硬买了一款最便宜的，怕老板失望。"] },
+    { q: "散场后，朋友问你今天最好的那一口是什么。你的回答更接近？", opts: ["有个摊位的柑橘味IPA，苦得干净，回甘很漂亮。", "有一杯酒让我想起某种说不清的感觉，但就是对了。"] }
+];
+
+const scoringMap = {
+    1:{A:'J',B:'P'},2:{A:'J',B:'P'},3:{A:'S',B:'N',C:null},
+    4:{A:'J',B:'P'},5:{A:'J',B:'P'},6:{A:'N',B:'J',C:'P'},
+    7:{A:'N',B:'S'},8:{A:null,B:null},9:{A:'E',B:'I'},
+    10:{A:'D',B:'H'},11:{A:'E',B:'I',C:null},
+    12:{A:'H',B:'D'},13:{A:'D',B:'I',C:'H'},
+    14:{A:'E',B:'I',C:'P'},15:{A:'S',B:'N'}
+};
+
+const results = {
+    "INHP":{name:"觉醒第二性 — 波伏娃",abbr:"波伏",dims:["内倾","直觉","放纵","随性"],desc:"你细腻地感知世界，却从不被定义。你用直觉洞悉规则，然后用放纵打破它，再用随性重塑它。你是吧台上那个安静又危险的存在。",quote:"女人不是天生的，而是后天形成的——喝酒的品味也是。",drinking:"你偏爱复杂而优雅的风味，每一口都像在解构一个陈旧的观念，自信、从容。",wineType:"🫧 西打",wine:"不和的金苹果",abv:"7.1%",wineDesc:"各种风味在口腔中交织，如同古希腊女神间的博弈，在并非相得益彰中收获各自的“非同一性”。",recommend:"这一杯，敬不服从的你。",where:"第十二届中国精酿啤酒节 · 会饮展位"},
+    "INHJ":{name:"孤独哲学王 — 尼采",abbr:"尼采",dims:["内倾","直觉","放纵","严谨"],desc:"一个人喝到天亮，脑子里写的不是品鉴笔记是哲学宣言。你喝酒是为了超越自己，每次微醺都是一次自我革命。",quote:"那杀不死你的酒，会让你更醉。",drinking:"你喜欢在深夜独自喝一杯烈酒，度数越高越能让你感到自由。",wineType:"🥃 大麦烈酒",wine:"大麦烈",abv:"10%",wineDesc:"酒，作为一种狂醉的艺术创作，却具备驯服凝视的神奇效用。",recommend:"凝视深渊，深渊给你倒酒。",where:"第十二届中国精酿啤酒节 · 会饮展位"},
+    "INDP":{name:"内敛诗人型 — 庄子",abbr:"庄子",dims:["内倾","直觉","克制","随性"],desc:"你分不清是酒梦见了你还是你梦见了酒。克制是因为你知道真正的自由不在量多，在状态。",quote:"酒中梦，梦中酒。",drinking:"你喜欢在林间或安静的角落喝一杯，让酒自己说话。",wineType:"🍊 双倍干投西海岸IPA",wine:"野性的思维",abv:"5.5%",wineDesc:"苦度线性收敛，麦芽骨架退让至背景，呈现克制且清晰的西海岸构型。",recommend:"喝到分不清是酒还是梦，就到了。",where:"第十二届中国精酿啤酒节 · 会饮展位"},
+    "INDJ":{name:"严谨玄学家 — 赫拉克利特",abbr:"赫拉",dims:["内倾","直觉","克制","严谨"],desc:"你相信人不能两次喝到同一杯精酿。每次来都按自己的系统选酒，克制但深究，安静但敏锐。",quote:"人不能两次喝到同一杯精酿。",drinking:"你会记录每次喝酒的参数，像对待实验一样对待杯中物。",wineType:"🍇 混酿香槟IPA",wine:"回溯之境",abv:"9.5%",wineDesc:"当时间逆流而至，我等举杯相迎，不惧过去，共饮今朝。",recommend:"这一杯和刚才那杯，不是同一杯。",where:"第十二届中国精酿啤酒节 · 会饮展位"},
+    "ISHP":{name:"表面冷静型 — 叔本华",abbr:"叔本",dims:["内倾","思辨","放纵","随性"],desc:"你看似一个人安静地喝，其实内心在波涛汹涌。放纵时喝的是痛苦，克制时喝的是孤独。",quote:"苦尽甘来，回甘就是意义。",drinking:"你偏爱那些苦味层次分明的酒，一个人慢慢喝，感受回甘。",wineType:"🍺 葡萄干增味ESB",wine:"博格达",abv:"4.7%",wineDesc:"每一口都能感受到西域风情的果干韵味与英式苦啤的经典骨架。",recommend:"苦得很有层次，像你。",where:"第十二届中国精酿啤酒节 · 会饮展位"},
+    "ISHJ":{name:"独酌品鉴师 — 康德",abbr:"康德",dims:["内倾","思辨","放纵","严谨"],desc:"你每天固定时间来，固定位置坐，固定杯数喝。看起来克制，其实杯子一满你就进入了只属于你的自由。",quote:"我的时间，我的杯，我的规则。",drinking:"你喜欢在固定的时间、用固定的杯子、喝固定的杯数。",wineType:"🍺 葡萄干增味ESB",wine:"博格达",abv:"4.7%",wineDesc:"每一口都能感受到西域风情的果干韵味与英式苦啤的经典骨架。",recommend:"规矩地来，规矩地喝，规矩地再来一杯。",where:"第十二届中国精酿啤酒节 · 会饮展位"},
+    "ISDP":{name:"冷静观察者 — 维特根斯坦",abbr:"维特",dims:["内倾","思辨","克制","随性"],desc:"对于不可说的东西，你选择喝掉。你不爱聊酒，不爱打卡，但你喝完每一口心里都清楚。",quote:"不可说的，就喝掉。",drinking:"你喜欢干净利落的酒，不喜欢过度修饰的风味。",wineType:"🍋 橙花柠檬草海盐古斯",wine:"金乌",abv:"4.5%",wineDesc:"酸爽可口，干净利落的夏日古斯，香气上拥有非常丰富的表现。",recommend:"说不清的，都在酒里了。",where:"第十二届中国精酿啤酒节 · 会饮展位"},
+    "ISDJ":{name:"系统品鉴家 — 亚里士多德",abbr:"亚理",dims:["内倾","思辨","克制","严谨"],desc:"你把精酿按风格、产区、IBU做了分类。每一种下面还有亚类。你追求的不是喝醉，是理解。",quote:"分类，是理解的开始。",drinking:"你会从淡到浓按顺序品鉴，享受每一种风味的逻辑展开。",wineType:"🍑 三倍干投浑浊IPA",wine:"涌现",abv:"8.9%",wineDesc:"每一层都在其他层的配合下，呈现出单独存在时无法达到的状态。",recommend:"你要的分类学，这杯酒里有。",where:"第十二届中国精酿啤酒节 · 会饮展位"},
+    "ENHP":{name:"聚会失踪型 — 萨特",abbr:"萨特",dims:["外倾","直觉","放纵","随性"],desc:"你和一群人喝酒，但别人永远不知道你中途哪去了。他人即地狱，但碰杯是必须的。",quote:"存在先于酒量。",drinking:"你喜欢在人群中喝酒，但随时可能端着杯子消失一会儿。",wineType:"🫧 西打",wine:"不和的金苹果",abv:"7.1%",wineDesc:"各种风味在口腔中的交织，如同古希腊女神间的博弈。",recommend:"地狱是别人，天堂是这杯。",where:"第十二届中国精酿啤酒节 · 会饮展位"},
+    "ENHJ":{name:"狂热传教士 — 尼采（社交版）",abbr:"尼采",dims:["外倾","直觉","放纵","严谨"],desc:"你喝到好酒必须让全桌人都喝一遍。你激情、外放、感染力强，能把一杯浑浊IPA讲成一场精神革命。",quote:"这杯酒，不只是酒，是宣言。",drinking:"你喝到好酒会立刻推荐给所有人，并讲解它为什么好。",wineType:"🍊 双倍干投西海岸IPA",wine:"野性的思维",abv:"5.5%",wineDesc:"苦度线性收敛，麦芽骨架退让至背景，呈现克制且清晰的西海岸构型。",recommend:"你安利别人的样子，像在布道。",where:"第十二届中国精酿啤酒节 · 会饮展位"},
+    "ENDP":{name:"思辨的行动者 — 阿伦特",abbr:"阿伦",dims:["外倾","直觉","克制","随性"],desc:"你既能与他人畅饮，又能保持清醒的判断。你用直觉洞察人心，却用克制守护边界。你是人群中最知道何时举杯、何时沉默的那个人。",quote:"即使在最黑暗的时代，我们也有权去期待一种启明。这杯酒就是。",drinking:"你喜欢在舒服的地方，和值得的人喝一杯恰到好处的酒，细腻而坚定。",wineType:"🍋 橙花柠檬草海盐古斯",wine:"金乌",abv:"4.5%",wineDesc:"酸爽可口，干净利落的夏日古斯，香气上拥有非常丰富的表现。",recommend:"这杯敬你，在人群中依然保有自我。",where:"第十二届中国精酿啤酒节 · 会饮展位"},
+    "ENDJ":{name:"酒桌哲学家 — 苏格拉底",abbr:"苏格",dims:["外倾","直觉","克制","严谨"],desc:"你边喝边问。你问同桌人这杯酒好在哪，问老板这配方，问自己为什么喝。",quote:"你可否说明这杯为何好？",drinking:"你喜欢边喝边问问题，把酒局变成一场探索。",wineType:"🍇 混酿香槟IPA",wine:"回溯之境",abv:"9.5%",wineDesc:"清爽的酒体与超高的酒精度，这种看似矛盾的组合带来了迥异的品饮体验。",recommend:"你问这杯好在哪——这就是答案。",where:"第十二届中国精酿啤酒节 · 会饮展位"},
+    "ESHP":{name:"全场焦点型 — 福柯（派对版）",abbr:"福柯",dims:["外倾","思辨","放纵","随性"],desc:"你一来全场都知道。你点酒不看酒单，喝酒不设上限，随性是你的招牌。",quote:"解构规则，从我开始。",drinking:"你喝酒不讲章法，但总能成为全场的记忆点。",wineType:"🍊 浑浊IPA",wine:"延异",abv:"待定",wineDesc:"意义在差异与延迟中滑动，风味亦是如此。否定不是一次性的扬弃，而是持续地陪伴。",recommend:"规则？被你喝掉了。",where:"第十二届中国精酿啤酒节 · 会饮展位"},
+    "ESHJ":{name:"组织品鉴型 — 亚里士多德（社交版）",abbr:"亚理",dims:["外倾","思辨","放纵","严谨"],desc:"你把喝酒当项目做。提前订位、排酒单、安排品鉴顺序。",quote:"放纵也要有方法。",drinking:"你会提前安排好整个品鉴流程，从迎接酒到欢送朋友。",wineType:"🍺 葡萄干增味ESB",wine:"博格达",abv:"4.7%",wineDesc:"英式酿造工艺为基础，大胆结合新疆和田葡萄干。",recommend:"品鉴顺序不能乱，你说了算。",where:"第十二届中国精酿啤酒节 · 会饮展位"},
+    "ESDP":{name:"随和碰杯型 — 伊壁鸠鲁",abbr:"伊壁",dims:["外倾","思辨","克制","随性"],desc:"你喜欢和朋友一起安静喝酒，不求醉，只求快乐。你是最受欢迎的酒友。",quote:"快乐即是至善，敬一杯。",drinking:"你喜欢温和的酒款，最好有自然果香，适合边聊天边喝。",wineType:"🍋 橙花柠檬草海盐古斯",wine:"金乌",abv:"4.5%",wineDesc:"酸爽可口，干净利落的夏日古斯。",recommend:"快乐就是至善，这一杯就是。",where:"第十二届中国精酿啤酒节 · 会饮展位"},
+    "ESDJ":{name:"首席组织官 — 马克斯·韦伯",abbr:"韦伯",dims:["外倾","思辨","克制","严谨"],desc:"你组织酒局像安排工作。时间、地点、人数、预算、选酒策略都有计划。",quote:"计划周详，明早依然理性。",drinking:"你喜欢在安排好的框架内享受微醺，永远给自己留好回家的路。",wineType:"🍓 玫瑰树莓酸艾尔",wine:"安",abv:"6.5%",wineDesc:"献给每个人心里的白月光。玫瑰花瓣干投，红葡萄发酵带来酸甜平衡。",recommend:"计划好了今天喝三杯，这是第二杯。",where:"第十二届中国精酿啤酒节 · 会饮展位"},
+    "HIDDEN":{name:"地下室人 — 陀思妥耶夫斯基",abbr:"陀氏",dims:["内倾","直觉","放纵","随性","⚡隐藏"],desc:"你在吧台最角落坐着，一个人喝，一个人想，一个人反驳自己，一个人再反驳刚才的反驳。你不喝酒时太清醒，喝了酒又嫌自己矫情。但你还是喝。",quote:"你喝酒的时候，在和自己吵架。",drinking:"你喜欢在角落一个人喝有点苦味的酒，安静地和自己对话。",wineType:"🍊 浑浊IPA",wine:"延异",abv:"待定",wineDesc:"意义在差异与延迟中滑动，否定不走向扬弃，而是持续地陪伴。",recommend:"你喝酒的时候，在和自己吵架。",easterEgg:"🎉 恭喜！你开出了隐藏款——开发者最爱的作家。来会饮展位，我请你喝一杯！",where:"第十二届中国精酿啤酒节 · 会饮展位"}
+};
+
+let answers = Array(questions.length).fill(null);
+let cur = 0;
+const inner = document.getElementById("innerContent");
+
+function renderQuestion(index){
+    const item = questions[index];
+    const total = questions.length;
+    const percent = ((index+1)/total)*100;
+    const letters = ['A','B','C','D','E'];
+    let optsHtml = item.opts.map((opt, i) => {
+        const letter = letters[i];
+        return `<div class="option" data-letter="${letter}"><div class="badge">${letter}</div><div class="optionText">${opt}</div></div>`;
+    }).join("");
+    inner.innerHTML = `
+        <div class="qnum">第${index+1}/${total}题</div>
+        <div class="question">${item.q}</div>
+        ${optsHtml}
+        <div class="progressWrap"><div class="progress"><div class="bar" style="width:${percent}%"></div></div><div class="progressText">${index+1}/${total}</div></div>
+    `;
+    inner.querySelectorAll('.option').forEach(opt => {
+        opt.addEventListener('click', function(){
+            answers[index] = this.getAttribute('data-letter');
+            if(index < total-1){ cur++; renderQuestion(cur); }
+            else { showLoadingAndResult(); }
+        });
+    });
+}
+
+function showLoadingAndResult(){
+    inner.innerHTML = '<div class="loading"><div class="dot"></div><div style="margin-top:14px;">正在分析你的饮酒灵魂...</div></div>';
+    setTimeout(() => renderResult(calculatePersonality()), 2500);
+}
+
+function calculatePersonality(){
+    const scores = {I:0,E:0,N:0,S:0,H:0,D:0,J:0,P:0};
+    for(let i=0;i<questions.length;i++){
+        const chosen = answers[i];
+        if(!chosen) continue;
+        const map = scoringMap[i+1];
+        if(!map) continue;
+        const dim = map[chosen];
+        if(dim) scores[dim] = (scores[dim]||0) + 1;
+    }
+    if(answers[2]==='C' && answers[5]==='A' && answers[9]==='B' && answers[10]==='C') return results["HIDDEN"];
+    const IE = scores.I>=scores.E ? 'I':'E';
+    const NS = scores.N>=scores.S ? 'N':'S';
+    const HD = scores.H>=scores.D ? 'H':'D';
+    const JP = scores.J>=scores.P ? 'J':'P';
+    return results[IE+NS+HD+JP] || {name:"未知酒神",abbr:"?",dims:["-"],desc:"你是一种尚未被命名的喝酒人格。",quote:"再来一杯。",drinking:"先喝酒吧。",wineType:"？",wine:"会饮特调",abv:"?%",wineDesc:"来展位告诉你。",recommend:"这杯暂时无解。",where:"第十二届中国精酿啤酒节 · 会饮展位"};
+}
+
+function renderResult(p){
+    let easter = p.easterEgg ? `<div class="hiddenEaster">${p.easterEgg}</div>` : '';
+    inner.innerHTML = `
+        <div class="resultPage">
+            <div class="resultHeader"><div class="avatar">${p.abbr}</div><div class="resultName">${p.name}</div></div>
+            <div class="resultQuote">“${p.quote}”</div>
+            <div class="dimBox">${p.dims.map(d=>`<div class="dimItem">${d}</div>`).join('')}</div>
+            <div class="resultDesc">${p.desc}</div>
+            <div class="resultDrinking">${p.drinking}</div>
+            ${easter}
+            <div class="wineBox">
+                <div class="wineTitle">🍷 适合你的酒：${p.wineType}</div>
+                <div><span class="wineName">→ ${p.wine}</span><span class="wineAbv">${p.abv}</span></div>
+                <div class="wineDesc">${p.wineDesc}</div>
+                <div class="wineRecommend">「${p.recommend}」</div>
+                <div class="wineWhere">📍 ${p.where}</div>
+            </div>
+            <div class="brandIntro">
+                <div class="brandTitle">兴于思、立于技、成于情、会于饮</div>
+                会饮酿造是一家来自北京的新兴厂牌。<br><br>
+                我们热爱发酵，推崇思辨与诗意的酿造过程。我们对各种水果混酿工艺有着极深的兴趣，特别是用酿酒葡萄参与发酵，发出清丽淡雅的香气。我们希望可以在享受酿造过程的同时，探索一种优雅平衡的“新古典主义”的酿酒风格。
+            </div>
+            <div class="resultFooter">🍻 来会饮展位，凭此结果兑换专属周边</div>
+        </div>
+    `;
+}
+
+renderQuestion(0);
+</script>
+</body>
+</html>
